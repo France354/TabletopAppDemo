@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Promotion App - MVP Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .demo-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 1200px;
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .demo-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .demo-header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .demo-header p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .demo-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #6c757d;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .tab-button.active {
+            color: #667eea;
+            background: white;
+        }
+
+        .tab-button.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+            animation: fadeIn 0.3s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Phone Mockup */
+        .phone-mockup {
+            width: 375px;
+            height: 667px;
+            background: white;
+            border: 12px solid #1a1a1a;
+            border-radius: 40px;
+            margin: 0 auto;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .phone-notch {
+            width: 150px;
+            height: 25px;
+            background: #1a1a1a;
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 0 0 20px 20px;
+            z-index: 10;
+        }
+
+        .phone-screen {
+            height: 100%;
+            overflow-y: auto;
+            background: #f5f5f5;
+            padding-top: 35px;
+        }
+
+        /* Login Screen */
+        .login-screen {
+            padding: 60px 30px;
+            text-align: center;
+        }
+
+        .login-screen h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #1a1a1a;
+        }
+
+        .login-screen p {
+            color: #6c757d;
+            margin-bottom: 40px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Home Screen */
+        .status-bar {
+            padding: 15px 20px;
+            background: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .status-bar h3 {
+            font-size: 1.2rem;
+            color: #1a1a1a;
+        }
+
+        .points-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .section {
+            padding: 20px;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #1a1a1a;
+        }
+
+        /* Coupon Card */
+        .coupon-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+
+        .coupon-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+        }
+
+        .coupon-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .coupon-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .coupon-discount {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #e74c3c;
+        }
+
+        .coupon-code-box {
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .coupon-code-label {
+            font-size: 0.8rem;
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+
+        .coupon-code {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            font-family: 'Courier New', monospace;
+            color: #1a1a1a;
+        }
+
+        .coupon-footer {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+
+        .coupon-points {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        /* Rewards Screen */
+        .rewards-tier {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .reward-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            flex-shrink: 0;
+        }
+
+        .reward-info {
+            flex: 1;
+        }
+
+        .reward-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .reward-points {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .reward-status {
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .reward-status.unlocked {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .reward-status.locked {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* Points History */
+        .history-item {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-left {
+            flex: 1;
+        }
+
+        .history-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .history-date {
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+
+        .history-points {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .history-points.positive {
+            color: #28a745;
+        }
+
+        .history-points.negative {
+            color: #dc3545;
+        }
+
+        /* Feature Showcase */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .feature-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .feature-description {
+            color: #6c757d;
+            line-height: 1.5;
+        }
+
+        /* Workflow Diagram */
+        .workflow {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+
+        .workflow-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .workflow-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .workflow-step {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .step-content {
+            flex: 1;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .step-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .step-description {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .phone-mockup {
+                width: 100%;
+                max-width: 375px;
+                height: 600px;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <div class="demo-header">
+            <h1>🍽️ Restaurant Promotion App</h1>
+            <p>Interactive MVP Demo - Explore the Customer & Manager Experience</p>
+        </div>
+
+        <div class="demo-tabs">
+            <button class="tab-button active" onclick="showTab('customer')">📱 Customer App</button>
+            <button class="tab-button" onclick="showTab('features')">✨ Features</button>
+            <button class="tab-button" onclick="showTab('workflow')">🔄 How It Works</button>
+        </div>
+
+        <!-- Customer App Tab -->
+        <div id="customer-tab" class="tab-content active">
+            <div class="phone-mockup">
+                <div class="phone-notch"></div>
+                <div class="phone-screen" id="phone-screen">
+                    <!-- Initial Login Screen -->
+                    <div class="login-screen" id="login-screen">
+                        <h2>Welcome! 👋</h2>
+                        <p>Enter your phone number to get started</p>
+                        <div class="input-group">
+                            <input type="tel" placeholder="+1 555 123 4567" id="phone-input">
+                        </div>
+                        <button class="btn btn-primary" onclick="sendOTP()">Send Verification Code</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Tab -->
+        <div id="features-tab" class="tab-content">
+            <h2 style="text-align: center; margin-bottom: 30px;">Key Features</h2>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">📱</div>
+                    <div class="feature-title">Phone Login</div>
+                    <div class="feature-description">Quick SMS OTP verification. No passwords needed.</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎟️</div>
+                    <div class="feature-title">Digital Coupons</div>
+                    <div class="feature-description">One-time use codes. Auto-issued via SMS and push.</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⭐</div>
+                    <div class="feature-title">Points System</div>
+                    <div class="feature-description">Earn on every purchase. Unlock tiered rewards.</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎂</div>
+                    <div class="feature-title">Auto Promotions</div>
+                    <div class="feature-description">Birthday & anniversary rewards automatically sent.</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔒</div>
+                    <div class="feature-icon">POS Integration</div>
+                    <div class="feature-description">Works with Toast, Clover, or any POS via webhooks.</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <div class="feature-title">Manager Dashboard</div>
+                    <div class="feature-description">Create promotions in <30 seconds. Track performance.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Workflow Tab -->
+        <div id="workflow-tab" class="tab-content">
+            <div class="workflow">
+                <div class="workflow-title">Customer Journey: Daily Lunch Special</div>
+                <div class="workflow-steps">
+                    <div class="workflow-step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <div class="step-title">Customer Signup</div>
+                            <div class="step-description">Phone verification via SMS OTP</div>
+                        </div>
+                    </div>
+                    <div class="workflow-step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <div class="step-title">Receive Coupon</div>
+                            <div class="step-description">SMS at 11am: "$2 off lunch! Code: ABC12XYZ"</div>
+                        </div>
+                    </div>
+                    <div class="workflow-step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <div class="step-title">Visit Restaurant</div>
+                            <div class="step-description">Show coupon code to staff at checkout</div>
+                        </div>
+                    </div>
+                    <div class="workflow-step">
+                        <div class="step-number">4</div>
+                        <div class="step-content">
+                            <div class="step-title">POS Validates</div>
+                            <div class="step-description">Staff enters code, system confirms it's valid</div>
+                        </div>
+                    </div>
+                    <div class="workflow-step">
+                        <div class="step-number">5</div>
+                        <div class="step-content">
+                            <div class="step-title">Discount Applied</div>
+                            <div class="step-description">$2 off, coupon marked as redeemed</div>
+                        </div>
+                    </div>
+                    <div class="workflow-step">
+                        <div class="step-number">6</div>
+                        <div class="step-content">
+                            <div class="step-title">Points Earned</div>
+                            <div class="step-description">+5 points for coupon + $25 for purchase = 30 points</div>
+                        </div>
+                    </div>
+                    <div class="workflow-step">
+                        <div class="step-number">7</div>
+                        <div class="step-content">
+                            <div class="step-title">Bill Closes</div>
+                            <div class="step-description">Coupon locked (prevents fraud/override)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="workflow">
+                <div class="workflow-title">Manager Workflow: Create Promotion</div>
+                <div class="workflow-steps">
+                    <div class="workflow-step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <div class="step-title">Select Template</div>
+                            <div class="step-description">"Daily Lunch Special" - Pre-configured settings</div>
+                        </div>
+                    </div>
+                    <div class="workflow-step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <div class="step-title">Customize Details</div>
+                            <div class="step-description">$2 off, 11am-2pm, weekdays only</div>
+                        </div>
+                    </div>
+                    <div class="workflow-step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <div class="step-title">Schedule Campaign</div>
+                            <div class="step-description">Start today, auto-issue daily at 11am</div>
+                        </div>
+                    </div>
+                    <div class="workflow-step">
+                        <div class="step-number">4</div>
+                        <div class="step-content">
+                            <div class="step-title">Activate</div>
+                            <div class="step-description">System sends coupons automatically</div>
+                        </div>
+                    </div>
+                    <div class="workflow-step">
+                        <div class="step-number">5</div>
+                        <div class="step-content">
+                            <div class="step-title">Monitor Performance</div>
+                            <div class="step-description">Track redemption rates, revenue impact</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentScreen = 'login';
+
+        function showTab(tab) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tab + '-tab').classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function sendOTP() {
+            const phone = document.getElementById('phone-input').value;
+            if (!phone) {
+                alert('Please enter a phone number');
+                return;
+            }
+
+            // Simulate sending OTP
+            document.getElementById('phone-screen').innerHTML = `
+                <div class="login-screen">
+                    <h2>Enter Code 🔐</h2>
+                    <p>We sent a 6-digit code to ${phone}</p>
+                    <div class="input-group">
+                        <input type="text" placeholder="000000" maxlength="6" id="otp-input" style="text-align: center; font-size: 1.5rem; letter-spacing: 5px;">
+                    </div>
+                    <button class="btn btn-primary" onclick="verifyOTP()">Verify Code</button>
+                    <button class="btn" onclick="location.reload()" style="margin-top: 10px; background: #f8f9fa; color: #6c757d;">Back</button>
+                </div>
+            `;
+        }
+
+        function verifyOTP() {
+            const otp = document.getElementById('otp-input').value;
+            if (otp.length !== 6) {
+                alert('Please enter 6-digit code');
+                return;
+            }
+
+            // Show home screen
+            showHomeScreen();
+        }
+
+        function showHomeScreen() {
+            document.getElementById('phone-screen').innerHTML = `
+                <div class="status-bar">
+                    <h3>My Coupons</h3>
+                    <div class="points-badge">⭐ 125 points</div>
+                </div>
+                
+                <div class="section">
+                    <div class="coupon-card" onclick="showCouponDetails('lunch')">
+                        <div class="coupon-header">
+                            <div class="coupon-title">Lunch Special</div>
+                            <div class="coupon-discount">$2 OFF</div>
+                        </div>
+                        <div class="coupon-code-box">
+                            <div class="coupon-code-label">SHOW THIS CODE</div>
+                            <div class="coupon-code">ABC12XYZ</div>
+                        </div>
+                        <div class="coupon-footer">
+                            <span>Expires: Today at 2pm</span>
+                            <span class="coupon-points">+5 points</span>
+                        </div>
+                    </div>
+
+                    <div class="coupon-card" onclick="showCouponDetails('birthday')">
+                        <div class="coupon-header">
+                            <div class="coupon-title">Birthday Reward</div>
+                            <div class="coupon-discount">FREE Dessert</div>
+                        </div>
+                        <div class="coupon-code-box">
+                            <div class="coupon-code-label">SHOW THIS CODE</div>
+                            <div class="coupon-code">BDAY2024</div>
+                        </div>
+                        <div class="coupon-footer">
+                            <span>Valid until Jan 29</span>
+                            <span class="coupon-points">+10 points</span>
+                        </div>
+                    </div>
+
+                    <div class="coupon-card" onclick="showCouponDetails('reward')">
+                        <div class="coupon-header">
+                            <div class="coupon-title">Free Drink Reward</div>
+                            <div class="coupon-discount">FREE Drink</div>
+                        </div>
+                        <div class="coupon-code-box">
+                            <div class="coupon-code-label">SHOW THIS CODE</div>
+                            <div class="coupon-code">REWARD99</div>
+                        </div>
+                        <div class="coupon-footer">
+                            <span>Valid for 30 days</span>
+                            <span class="coupon-points">Reward</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="padding: 20px; text-align: center;">
+                    <button class="btn btn-primary" onclick="showRewardsScreen()" style="width: auto; padding: 12px 30px;">
+                        View Rewards & Points
+                    </button>
+                </div>
+            `;
+        }
+
+        function showRewardsScreen() {
+            document.getElementById('phone-screen').innerHTML = `
+                <div class="status-bar">
+                    <h3>Rewards</h3>
+                    <div class="points-badge">⭐ 125 points</div>
+                </div>
+                
+                <div class="section">
+                    <div class="section-title">Available Rewards</div>
+                    
+                    <div class="rewards-tier">
+                        <div class="reward-icon">🥤</div>
+                        <div class="reward-info">
+                            <div class="reward-name">Free Drink</div>
+                            <div class="reward-points">50 points</div>
+                        </div>
+                        <div class="reward-status unlocked">✓ Unlocked</div>
+                    </div>
+
+                    <div class="rewards-tier">
+                        <div class="reward-icon">🍰</div>
+                        <div class="reward-info">
+                            <div class="reward-name">Free Dessert</div>
+                            <div class="reward-points">100 points</div>
+                        </div>
+                        <div class="reward-status unlocked">✓ Unlocked</div>
+                    </div>
+
+                    <div class="rewards-tier">
+                        <div class="reward-icon">💰</div>
+                        <div class="reward-info">
+                            <div class="reward-name">$10 Off</div>
+                            <div class="reward-points">300 points</div>
+                        </div>
+                        <div class="reward-status locked">🔒 175 more</div>
+                    </div>
+
+                    <div class="section-title" style="margin-top: 30px;">Recent Activity</div>
+                    
+                    <div class="history-item">
+                        <div class="history-left">
+                            <div class="history-title">Redeemed: Free Drink</div>
+                            <div class="history-date">Today</div>
+                        </div>
+                        <div class="history-points negative">-50</div>
+                    </div>
+
+                    <div class="history-item">
+                        <div class="history-left">
+                            <div class="history-title">Purchase ($25.50)</div>
+                            <div class="history-date">Today</div>
+                        </div>
+                        <div class="history-points positive">+25</div>
+                    </div>
+
+                    <div class="history-item">
+                        <div class="history-left">
+                            <div class="history-title">Lunch Special Coupon</div>
+                            <div class="history-date">Today</div>
+                        </div>
+                        <div class="history-points positive">+5</div>
+                    </div>
+
+                    <div class="history-item">
+                        <div class="history-left">
+                            <div class="history-title">Purchase ($32.00)</div>
+                            <div class="history-date">Yesterday</div>
+                        </div>
+                        <div class="history-points positive">+32</div>
+                    </div>
+                </div>
+
+                <div style="padding: 20px; text-align: center;">
+                    <button class="btn btn-primary" onclick="showHomeScreen()" style="width: auto; padding: 12px 30px; background: #6c757d;">
+                        ← Back to Coupons
+                    </button>
+                </div>
+            `;
+        }
+
+        function showCouponDetails(type) {
+            alert('In the actual app, this would show full coupon details and allow the customer to easily display the code to staff at checkout!');
+        }
+    </script>
+</body>
+</html>
